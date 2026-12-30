@@ -49,11 +49,6 @@ h6 {
     overflow-wrap: break-word;
 }
 
-#root,
-#__next {
-    isolation: isolate;
-}
-
 /* https://www.youtube.com/shorts/2lyDv0wOQuQ */
 
 body {
@@ -61,42 +56,54 @@ body {
 }
 
 .content {
+    --accent: rgb(227, 25, 25);
     position: relative;
-    width: min(8ch, 100% - 3rem);
+    /* 45% leaves room for the quote marks on both sides */
+    width: min(16rem, 45%);
     margin-inline: auto;
+    margin-block: clamp(6rem, 30vw, 15rem);
     color: black;
     text-align: center;
-    justify-content: start;
     font-family: var(--font-f);
     text-transform: uppercase;
-    font-size: 4rem;
-    line-height: 0.95;
-    margin-block: 15rem;
+    line-height: 1;
     container-type: inline-size;
     z-index: 1;
 }
 
+/* Quote marks: size and position both follow the column width */
+.content::before,
+.content::after {
+    position: absolute;
+    z-index: -1;
+    font-size: 150cqi;
+    color: var(--accent);
+    text-box: trim-both cap alphabetic;
+}
+
 .content::before {
     content: open-quote;
-    position: absolute;
-    font-size: max(260cqw);
-    color: rgb(227, 25, 25);
-    left: -11.2rem;
-    top: -6.9rem;
-    z-index: -1;
+    right: 73cqi;
+    top: -22cqi;
 }
 
 .content::after {
-    /* For Chrome until bug is fixed */
-    content: '\201D';
     content: close-quote;
-    position: absolute;
-    font-size: max(260cqw);
-    color: rgb(227, 25, 25);
-    left: 8.5rem;
-    top: 96.5rem;
-    z-index: -1;
+    left: 73cqi;
+    top: calc(100% - 15cqi);
 }
+
+.content > * {
+    white-space: nowrap;
+    text-box: trim-both cap alphabetic;
+}
+
+.content > p {
+    margin-block-end: 3cqi;
+}
+
+/* Fallback sizes, calibrated by hand for Anton.
+   Replaced by text-fit at the end of this file where supported. */
 
 .one {
     font-size: 44.2cqw;
@@ -148,7 +155,7 @@ body {
 
 .thirteen {
     font-size: 33.8cqw;
-    color: rgb(227, 25, 25);
+    color: var(--accent);
 }
 
 .fourteen {
@@ -169,7 +176,15 @@ body {
 
 .eighteen {
     font-size: 15cqw;
-    letter-spacing: 3.05ch;
     letter-spacing: 22.4cqw;
     padding-left: 0.26ch;
+}
+
+/* Let the browser fit every line to the column */
+@supports (text-fit: grow per-line-all) {
+    .content > p {
+        /* Must start smaller than the longest line needs: grow never shrinks */
+        font-size: 10cqi;
+        text-fit: grow per-line-all;
+    }
 }
